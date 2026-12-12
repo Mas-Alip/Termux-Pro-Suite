@@ -1,0 +1,42 @@
+#!/data/data/com.termux/files/usr/bin/bash
+export TERM=xterm-256color
+
+run_tool() {
+  local cmd="$1"
+  if [ -x "$HOME/bin/$cmd" ]; then "$HOME/bin/$cmd"
+  elif [ -x "$PREFIX/bin/$cmd" ]; then "$PREFIX/bin/$cmd"
+  elif command -v "$cmd" >/dev/null 2>&1; then "$cmd"
+  else zsh -ic "$cmd"; fi
+}
+
+while true; do
+  clear
+  SHIZUKU_STAT="\e[38;5;196mOFF\e[0m"
+  [ -x ~/rish ] && ~/rish -c "id" >/dev/null 2>&1 && SHIZUKU_STAT="\e[1;38;5;46mAKTIF\e[0m"
+  IP=$(python3 -c 'import socket; s=socket.socket(socket.AF_INET,socket.SOCK_DGRAM); s.connect(("8.8.8.8",80)); print(s.getsockname()[0]); s.close()' 2>/dev/null || echo "Offline")
+
+  printf "\e[1;38;5;51m╔══════════════════════════════════════════════════╗\e[0m\n"
+  printf "\e[1;38;5;51m║        ⚡ REDMI NOTE 14 • COMMAND HUB ⚡         ║\e[0m\n"
+  printf "\e[1;38;5;51m╚══════════════════════════════════════════════════╝\e[0m\n"
+  printf "  \e[38;5;244mShizuku:\e[0m %b   \e[38;5;244m•   IP Lokal:\e[0m \e[38;5;51m%s\e[0m\n\n" "$SHIZUKU_STAT" "$IP"
+  printf "  \e[1;38;5;46m[1]\e[0m \e[1mttdl\e[0m      — Download Video/Audio (TikTok/IG/YT/X)\n"
+  printf "  \e[1;38;5;46m[2]\e[0m \e[1msyspro\e[0m    — HyperOS Tweaker, Baterai & Optimasi\n"
+  printf "  \e[1;38;5;46m[3]\e[0m \e[1mshare\e[0m     — Transfer File Wi-Fi <-> PC Tanpa Kabel\n"
+  printf "  \e[1;38;5;46m[4]\e[0m \e[1mpdfkit\e[0m    — Gabung, Pisah, Kompres & Foto ke PDF\n"
+  printf "  \e[1;38;5;46m[5]\e[0m \e[1mmediakit\e[0m  — Kompres Video WA, MP3, Trim & Foto\n"
+  printf "  \e[1;38;5;46m[6]\e[0m \e[1mqrkit\e[0m     — Generator QR Code Terminal, Galeri & Wi-Fi\n"
+  printf "  \e[1;38;5;46m[7]\e[0m \e[1mgitbox\e[0m    — GitHub Repo Explorer & Downloader\n"
+  printf "  \e[1;38;5;213m[8]\e[0m \e[1mhtop\e[0m      — Monitor CPU & RAM Real-Time (Tekan q keluar)\n"
+  printf "  \e[1;38;5;213m[9]\e[0m \e[1mfastfetch\e[0m — Info Spesifikasi Perangkat & OS\n"
+  printf "  \e[1;38;5;196m[0]\e[0m Keluar ke Terminal Biasa\n\n"
+  printf "\e[1;38;5;51mPilih senjata [0-9]: \e[0m"
+  read -r choice
+  case "$choice" in
+    1) run_tool ttdl ;; 2) run_tool syspro ;; 3) run_tool share ;;
+    4) run_tool pdfkit ;; 5) run_tool mediakit ;; 6) run_tool qrkit ;;
+    7) run_tool gitbox ;; 8) htop ;;
+    9) clear; fastfetch; printf "\n\e[38;5;244mTekan [Enter] kembali...\e[0m"; read -r ;;
+    0) clear; break ;;
+    *) printf "\e[38;5;196m[!] Tidak valid.\e[0m"; sleep 1 ;;
+  esac
+done
