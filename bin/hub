@@ -26,16 +26,15 @@ while true; do
   printf "  \e[1;38;5;46m[5]\e[0m \e[1mmediakit\e[0m  — Kompres Video WA, MP3, Trim & Foto\n"
   printf "  \e[1;38;5;46m[6]\e[0m \e[1mqrkit\e[0m     — Generator QR Code Terminal, Galeri & Wi-Fi\n"
   printf "  \e[1;38;5;46m[7]\e[0m \e[1mgitbox\e[0m    — GitHub Repo Explorer & Downloader\n"
-  printf "  \e[1;38;5;213m[8]\e[0m \e[1mhtop\e[0m      — Monitor CPU & RAM Real-Time (Tekan q keluar)\n"
-  printf "  \e[1;38;5;213m[9]\e[0m \e[1mfastfetch\e[0m — Info Spesifikasi Perangkat & OS\n"
+  printf "  \e[1;38;5;46m[8]\e[0m \e[1mnetguard\e[0m  — Audit Wi-Fi, Scan Perangkat & Speedtest\n"
+  printf "  \e[1;38;5;213m[9]\e[0m \e[1mhtop\e[0m      — Monitor CPU & RAM Real-Time (Tekan q keluar)\n"
   printf "  \e[1;38;5;196m[0]\e[0m Keluar ke Terminal Biasa\n\n"
   printf "\e[1;38;5;51mPilih senjata [0-9]: \e[0m"
   read -r choice
   case "$choice" in
     1) run_tool ttdl ;; 2) run_tool syspro ;; 3) run_tool share ;;
     4) run_tool pdfkit ;; 5) run_tool mediakit ;; 6) run_tool qrkit ;;
-    7) run_tool gitbox ;; 8) htop ;;
-    9) clear; fastfetch; printf "\n\e[38;5;244mTekan [Enter] kembali...\e[0m"; read -r ;;
+    7) run_tool gitbox ;; 8) run_tool netguard ;; 9) htop ;;
     0) clear; break ;;
     *) printf "\e[38;5;196m[!] Tidak valid.\e[0m"; sleep 1 ;;
   esac
