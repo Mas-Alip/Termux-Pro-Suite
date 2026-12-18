@@ -52,11 +52,15 @@ while True:
     print("  \033[38;5;46m[2]\033[0m Ekstrak Audio MP3 dari Video (192 kbps)")
     print("  \033[38;5;46m[3]\033[0m Potong / Trim Durasi Video (Instan Tanpa Render Ulang)")
     print("  \033[38;5;46m[4]\033[0m Kompres & Ubah Foto Massal (JPG Ringan / WebP)")
+    print("  \033[1;38;5;46m[5]\033[0m Upscale & Pertajam Gambar (AI Real-ESRGAN)")
     print("  \033[38;5;196m[0]\033[0m Keluar\n")
 
-    opt = input("\033[1;38;5;51mPilih menu [0-4]: \033[0m").strip()
+    opt = input("\033[1;38;5;51mPilih menu [0-5]: \033[0m").strip()
 
-    if opt == "1":
+    if opt == "5":
+        import subprocess
+        subprocess.run([os.path.expanduser("~/bin/hd_upscale")])
+    elif opt == "1":
         clear()
         print("\033[1;38;5;51m=== KOMPRES VIDEO SIAP WHATSAPP ===\033[0m")
         folder = pick_folder("video")

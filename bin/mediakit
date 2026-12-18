@@ -1,7 +1,3 @@
 #!/data/data/com.termux/files/usr/bin/bash
 export TERM=xterm-256color
 python3 ~/bin/mediakit_app.py
-
-printf "  \e[1;38;5;46m[HD]\e[0m Upscale & Pertajam Gambar (AI Real-ESRGAN)\n"
-
-if [ "$opt" = "hd" ] || [ "$opt" = "HD" ]; then ~/bin/hd_upscale; fi

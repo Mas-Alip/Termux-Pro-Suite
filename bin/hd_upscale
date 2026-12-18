@@ -1,58 +1,129 @@
-#!/data/data/com.termux/files/usr/bin/bash
-export TERM=xterm-256color
-ESRG_DIR="$HOME/tools/realesrgan"
-ESRG_BIN="$ESRG_DIR/realesrgan-ncnn-vulkan"
-OUT_DIR="/storage/emulated/0/Pictures/HD_Upscale"
-mkdir -p "$OUT_DIR"
+#!/data/data/com.termux/files/usr/bin/python3
+import os, shutil
+from gradio_client import Client, handle_file
 
-clear
-printf "\e[1;38;5;51m╔══════════════════════════════════════════════════╗\e[0m\n"
-printf "\e[1;38;5;51m║      ✨ REAL-ESRGAN AI IMAGE UPSCALER ✨         ║\e[0m\n"
-printf "\e[1;38;5;51m╚══════════════════════════════════════════════════╝\e[0m\n\n"
+OUT_DIR = "/storage/emulated/0/Pictures/HD_Upscale"
+EXTS = (".jpg", ".jpeg", ".png", ".webp")
+os.makedirs(OUT_DIR, exist_ok=True)
 
-printf "\e[38;5;244mContoh path: /storage/emulated/0/Download/foto.jpg\e[0m\n"
-printf "\e[1;38;5;46mMasukkan path gambar: \e[0m"
-read -r INPUT
+# Daftar Space Real-ESRGAN publik (cadangan jika salah satu sedang sibuk/offline)
+SPACES = [
+    "Nick088/Real-ESRGAN_Pytorch",
+    "ai-forever/Real-ESRGAN",
+    "doevent/Face-Real-ESRGAN",
+]
 
-# Hapus tanda kutip jika user menempelkan path ber-kutip
-INPUT="${INPUT%\"}"
-INPUT="${INPUT#\"}"
-INPUT="${INPUT%\'}"
-INPUT="${INPUT#\'}"
+def clear():
+    os.system("clear")
 
-if [ ! -f "$INPUT" ]; then
-  printf "\n\e[38;5;196m[✘] File tidak ditemukan: %s\e[0m\n" "$INPUT"
-  sleep 2
-  exit 1
-fi
+def pause():
+    input("\n\033[38;5;244mTekan [Enter] untuk kembali...\033[0m")
 
-printf "\n\e[1;38;5;51mPilih Mode AI:\e[0m\n"
-printf "  \e[1;38;5;46m[1]\e[0m Foto Realistis / Umum  (realesrgan-x4plus)\n"
-printf "  \e[1;38;5;46m[2]\e[0m Anime / Teks / Desain  (realesrgan-x4plus-anime)\n"
-printf "\e[1;38;5;51mPilih [1-2]: \e[0m"
-read -r MODE
-MODEL="realesrgan-x4plus"
-[ "$MODE" = "2" ] && MODEL="realesrgan-x4plus-anime"
+def scan_images(folder):
+    files = []
+    if not os.path.isdir(folder):
+        return files
+    for root, _, fnames in os.walk(folder):
+        for f in fnames:
+            if f.lower().endswith(EXTS):
+                full = os.path.join(root, f)
+                try:
+                    mtime = os.path.getmtime(full)
+                    size_mb = os.path.getsize(full) / (1024 * 1024)
+                    files.append((mtime, full, f, size_mb))
+                except OSError:
+                    pass
+    files.sort(key=lambda x: x[0], reverse=True)
+    return files[:25]
 
-printf "\n\e[1;38;5;51mPilih Skala Perbesaran:\e[0m\n"
-printf "  \e[1;38;5;46m[1]\e[0m 2x HD (Lebih cepat)\n"
-printf "  \e[1;38;5;46m[2]\e[0m 4x Ultra HD\n"
-printf "\e[1;38;5;51mPilih [1-2]: \e[0m"
-read -r SCALE_OPT
-SCALE=4
-[ "$SCALE_OPT" = "1" ] && SCALE=2
+def main():
+    clear()
+    print("\033[1;38;5;51m╔══════════════════════════════════════════════════╗\033[0m")
+    print("\033[1;38;5;51m║   ✨ REAL-ESRGAN AI CLOUD UPSCALER (GRATIS) ✨   ║\033[0m")
+    print("\033[1;38;5;51m╚══════════════════════════════════════════════════╝\033[0m\n")
 
-BASENAME=$(basename "$INPUT")
-NAME="${BASENAME%.*}"
-OUTPUT="$OUT_DIR/${NAME}_HD_${SCALE}x.png"
+    folders = [
+        ("1", "Galeri / DCIM (/storage/emulated/0/DCIM)", "/storage/emulated/0/DCIM"),
+        ("2", "Download (/storage/emulated/0/Download)", "/storage/emulated/0/Download"),
+        ("3", "Screenshots (/storage/emulated/0/DCIM/Screenshots)", "/storage/emulated/0/DCIM/Screenshots"),
+        ("4", "Pictures (/storage/emulated/0/Pictures)", "/storage/emulated/0/Pictures"),
+    ]
 
-printf "\n\e[38;5;213m[⏳] Memproses AI Upscale %sx (%s)... Tunggu sebentar.\e[0m\n" "$SCALE" "$MODEL"
-cd "$ESRG_DIR" || exit 1
-if "$ESRG_BIN" -i "$INPUT" -o "$OUTPUT" -s "$SCALE" -n "$MODEL" -f png; then
-  printf "\n\e[1;38;5;46m[✔] Berhasil! Disimpan di:\e[0m\n    %s\n" "$OUTPUT"
-else
-  printf "\n\e[38;5;196m[✘] Gagal memproses. Cek apakah muncul error arsitektur (Exec format error).\e[0m\n"
-fi
+    print("\033[1;38;5;213mPilih folder sumber gambar:\033[0m")
+    for key, label, _ in folders:
+        print(f"  \033[1;38;5;46m[{key}]\033[0m {label}")
+    print("  \033[1;38;5;196m[0]\033[0m Kembali")
 
-printf "\n\e[38;5;244mTekan [Enter] untuk kembali...\e[0m"
-read -r
+    c = input("\n\033[1;38;5;51mPilih [0-4]: \033[0m").strip()
+    if c == "0":
+        return
+
+    target_dir = {k: p for k, _, p in folders}.get(c)
+    if not target_dir:
+        print("\n\033[38;5;196m[✘] Pilihan tidak valid.\033[0m")
+        pause()
+        return
+
+    print(f"\n\033[38;5;244m[⏳] Memindai gambar di {target_dir}...\033[0m")
+    images = scan_images(target_dir)
+    if not images:
+        print("\n\033[38;5;196m[!] Tidak ada gambar ditemukan.\033[0m")
+        pause()
+        return
+
+    print(f"\n\033[1;38;5;51m{len(images)} Gambar Terbaru:\033[0m")
+    for idx, (_, _, name, size_mb) in enumerate(images, 1):
+        print(f"  \033[1;38;5;46m[{idx}]\033[0m {name} ({size_mb:.2f} MB)")
+
+    try:
+        pick = int(input("\n\033[1;38;5;51mPilih nomor gambar: \033[0m").strip()) - 1
+        if pick < 0 or pick >= len(images):
+            raise ValueError
+        selected_path = images[pick][1]
+    except ValueError:
+        print("\n\033[38;5;196m[✘] Nomor gambar tidak valid.\033[0m")
+        pause()
+        return
+
+    print("\n\033[1;38;5;51mPilih Skala AI:\033[0m")
+    print("  \033[1;38;5;46m[1]\033[0m 2x HD")
+    print("  \033[1;38;5;46m[2]\033[0m 4x Ultra HD")
+    scale_opt = input("\033[1;38;5;51mPilih [1-2] (Default 2): \033[0m").strip()
+    scale = 2 if scale_opt == "1" else 4
+
+    base = os.path.splitext(os.path.basename(selected_path))[0]
+    output_path = os.path.join(OUT_DIR, f"{base}_AI_ESRGAN_{scale}x.png")
+
+    print("\n\033[38;5;213m[⏳] Mengunggah & memproses di server AI Real-ESRGAN...\033[0m")
+    print("\033[38;5;244m     (Pastikan koneksi internet aktif, butuh ~10-40 detik)\033[0m")
+
+    success = False
+    for space in SPACES:
+        try:
+            print(f"\033[38;5;244m     -> Mencoba server: {space}\033[0m")
+            client = Client(space)
+            # Coba panggil endpoint default
+            if space == "ai-forever/Real-ESRGAN":
+                res = client.predict(image=handle_file(selected_path), size=f"{scale}x", api_name="/predict")
+            else:
+                res = client.predict(handle_file(selected_path), api_name="/predict")
+
+            res_path = res[0] if isinstance(res, (list, tuple)) else res
+            if res_path and os.path.isfile(res_path):
+                shutil.copy(res_path, output_path)
+                success = True
+                break
+        except Exception as e:
+            print(f"\033[38;5;208m     [!] Server {space} sibuk/gagal: {e}\033[0m")
+
+    if success and os.path.isfile(output_path):
+        size_out = os.path.getsize(output_path) / (1024 * 1024)
+        print(f"\n\033[1;38;5;46m[✔] Berhasil! ({size_out:.2f} MB)\033[0m")
+        print(f"    Disimpan di: {output_path}")
+    else:
+        print("\n\033[38;5;196m[✘] Semua server publik sedang sibuk. Coba beberapa saat lagi.\033[0m")
+
+    pause()
+
+if __name__ == "__main__":
+    main()
