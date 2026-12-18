@@ -1,0 +1,58 @@
+#!/data/data/com.termux/files/usr/bin/bash
+export TERM=xterm-256color
+ESRG_DIR="$HOME/tools/realesrgan"
+ESRG_BIN="$ESRG_DIR/realesrgan-ncnn-vulkan"
+OUT_DIR="/storage/emulated/0/Pictures/HD_Upscale"
+mkdir -p "$OUT_DIR"
+
+clear
+printf "\e[1;38;5;51m╔══════════════════════════════════════════════════╗\e[0m\n"
+printf "\e[1;38;5;51m║      ✨ REAL-ESRGAN AI IMAGE UPSCALER ✨         ║\e[0m\n"
+printf "\e[1;38;5;51m╚══════════════════════════════════════════════════╝\e[0m\n\n"
+
+printf "\e[38;5;244mContoh path: /storage/emulated/0/Download/foto.jpg\e[0m\n"
+printf "\e[1;38;5;46mMasukkan path gambar: \e[0m"
+read -r INPUT
+
+# Hapus tanda kutip jika user menempelkan path ber-kutip
+INPUT="${INPUT%\"}"
+INPUT="${INPUT#\"}"
+INPUT="${INPUT%\'}"
+INPUT="${INPUT#\'}"
+
+if [ ! -f "$INPUT" ]; then
+  printf "\n\e[38;5;196m[✘] File tidak ditemukan: %s\e[0m\n" "$INPUT"
+  sleep 2
+  exit 1
+fi
+
+printf "\n\e[1;38;5;51mPilih Mode AI:\e[0m\n"
+printf "  \e[1;38;5;46m[1]\e[0m Foto Realistis / Umum  (realesrgan-x4plus)\n"
+printf "  \e[1;38;5;46m[2]\e[0m Anime / Teks / Desain  (realesrgan-x4plus-anime)\n"
+printf "\e[1;38;5;51mPilih [1-2]: \e[0m"
+read -r MODE
+MODEL="realesrgan-x4plus"
+[ "$MODE" = "2" ] && MODEL="realesrgan-x4plus-anime"
+
+printf "\n\e[1;38;5;51mPilih Skala Perbesaran:\e[0m\n"
+printf "  \e[1;38;5;46m[1]\e[0m 2x HD (Lebih cepat)\n"
+printf "  \e[1;38;5;46m[2]\e[0m 4x Ultra HD\n"
+printf "\e[1;38;5;51mPilih [1-2]: \e[0m"
+read -r SCALE_OPT
+SCALE=4
+[ "$SCALE_OPT" = "1" ] && SCALE=2
+
+BASENAME=$(basename "$INPUT")
+NAME="${BASENAME%.*}"
+OUTPUT="$OUT_DIR/${NAME}_HD_${SCALE}x.png"
+
+printf "\n\e[38;5;213m[⏳] Memproses AI Upscale %sx (%s)... Tunggu sebentar.\e[0m\n" "$SCALE" "$MODEL"
+cd "$ESRG_DIR" || exit 1
+if "$ESRG_BIN" -i "$INPUT" -o "$OUTPUT" -s "$SCALE" -n "$MODEL" -f png; then
+  printf "\n\e[1;38;5;46m[✔] Berhasil! Disimpan di:\e[0m\n    %s\n" "$OUTPUT"
+else
+  printf "\n\e[38;5;196m[✘] Gagal memproses. Cek apakah muncul error arsitektur (Exec format error).\e[0m\n"
+fi
+
+printf "\n\e[38;5;244mTekan [Enter] untuk kembali...\e[0m"
+read -r
