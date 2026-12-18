@@ -1,149 +1,86 @@
 #!/data/data/com.termux/files/usr/bin/bash
 export TERM=xterm-256color
+RISH="$HOME/rish"
 
-if [ ! -x ~/rish ]; then
-  printf "\e[1;38;5;196m[✘] File ~/rish tidak ditemukan! Pastikan integrasi Shizuku sudah terpasang.\e[0m\n"
-  exit 1
-fi
-
-run_rish() {
-  ~/rish -c "$1"
-}
-
-pause_menu() {
-  printf "\n\e[38;5;244mTekan [Enter] untuk kembali ke menu...\e[0m"
-  read -r _
+check_rish() {
+  if [ ! -x "$RISH" ] || ! "$RISH" -c "id" >/dev/null 2>&1; then
+    printf "\n\e[38;5;196m[✘] Shizuku (~/rish) belum aktif! Jalankan Shizuku dulu.\e[0m\n"
+    sleep 2
+    return 1
+  fi
+  return 0
 }
 
 while true; do
   clear
+  STAT="\e[38;5;196mOFF\e[0m"
+  [ -x "$RISH" ] && "$RISH" -c "id" >/dev/null 2>&1 && STAT="\e[1;38;5;46mAKTIF\e[0m"
+
   printf "\e[1;38;5;51m╔══════════════════════════════════════════════════╗\e[0m\n"
-  printf "\e[1;38;5;51m║   ⚡ HYPEROS SYSTEM & BATTERY TWEAKER (SYSPRO) ⚡ ║\e[0m\n"
+  printf "\e[1;38;5;51m║      ⚡ HYPEROS SYSTEM & GLASS TWEAKER ⚡        ║\e[0m\n"
   printf "\e[1;38;5;51m╚══════════════════════════════════════════════════╝\e[0m\n"
-  printf "\e[38;5;213m  Device: Redmi Note 14  •  Engine: Shizuku (uid=2000)\e[0m\n\n"
+  printf "  Status Shizuku: %b  •  Perangkat: Redmi Note 14\n\n" "$STAT"
 
-  printf "  \e[38;5;46m[1]\e[0m Cek Kesehatan, Suhu & Kapasitas mAh Baterai\n"
-  printf "  \e[38;5;46m[2]\e[0m Ubah DPI / Skala Layar Instan (Compact / Tablet / Reset)\n"
-  printf "  \e[38;5;46m[3]\e[0m Optimasi Performa Aplikasi HyperOS (ART Dexopt)\n"
-  printf "  \e[38;5;46m[4]\e[0m Bersihkan Cache Sampah Sistem (Trim Caches)\n"
-  printf "  \e[38;5;46m[5]\e[0m Bekukan / Aktifkan Kembali Aplikasi (Freeze / Unfreeze)\n"
-  printf "  \e[38;5;46m[6]\e[0m Info RAM & Proses Terberat Real-Time\n"
-  printf "  \e[38;5;196m[0]\e[0m Keluar\n\n"
-  printf "\e[1;38;5;51mPilih menu [0-6]:\e[0m "
-  read -r OPT
+  printf "  \e[1;38;5;46m[1]\e[0m Aktifkan iOS Glass Blur & Animasi Halus (0.85x)\n"
+  printf "  \e[1;38;5;46m[2]\e[0m Kunci Tema .MTZ (Anti-Reset Otomatis)\n"
+  printf "  \e[1;38;5;46m[3]\e[0m Buka Kunci / Kembalikan App Tema ke Normal\n"
+  printf "  \e[1;38;5;46m[4]\e[0m Reload SystemUI (Terapkan Perubahan Tanpa Reboot)\n"
+  printf "  \e[1;38;5;213m[5]\e[0m Optimasi RAM & Bersihkan Cache Sistem\n"
+  printf "  \e[1;38;5;213m[6]\e[0m Info Kesehatan Baterai & Suhu Perangkat\n"
+  printf "  \e[1;38;5;196m[0]\e[0m Keluar\n\n"
 
-  case "$OPT" in
+  printf "\e[1;38;5;51mPilih menu [0-6]: \e[0m"
+  read -r opt
+
+  case "$opt" in
     1)
-      clear
-      printf "\e[1;38;5;51m=== DIAGNOSTIK BATERAI HARDWARE ===\e[0m\n\n"
-      BAT_RAW=$(run_rish "dumpsys battery")
-      LEVEL=$(echo "$BAT_RAW" | awk '/level:/ {print $2}')
-      TEMP_RAW=$(echo "$BAT_RAW" | awk '/temperature:/ {print $2}')
-      VOLT=$(echo "$BAT_RAW" | awk '/voltage:/ {print $2}')
-      COUNTER=$(echo "$BAT_RAW" | awk '/Charge counter:/ {print $3}')
-      STATUS=$(echo "$BAT_RAW" | awk '/status:/ {print $2}')
-      HEALTH=$(echo "$BAT_RAW" | awk '/health:/ {print $2}')
-
-      TEMP_C=$(awk "BEGIN {printf \"%.1f\", $TEMP_RAW / 10}")
-      MAH_NOW=$(awk "BEGIN {printf \"%.0f\", $COUNTER / 1000}")
-      EST_FULL=$(awk "BEGIN {if ($LEVEL > 0) printf \"%.0f\", ($COUNTER / 1000) / ($LEVEL / 100); else print \"N/A\"}")
-
-      printf "  • Level Baterai     : \e[1;38;5;46m%s%%\e[0m\n" "$LEVEL"
-      printf "  • Suhu Sel Baterai  : \e[1;38;5;51m%s °C\e[0m\n" "$TEMP_C"
-      printf "  • Voltase           : %s mV\n" "$VOLT"
-      printf "  • Kapasitas Tersisa : \e[1;38;5;213m%s mAh\e[0m\n" "$MAH_NOW"
-      printf "  • Estimasi Full Cap : \e[1;38;5;46m~%s mAh\e[0m (dari desain 5500 mAh)\n" "$EST_FULL"
-      printf "  • Kode Health/Stat  : Health=%s | Status=%s\n" "$HEALTH" "$STATUS"
-      pause_menu
+      check_rish || continue
+      printf "\n\e[38;5;51m[⏳] Menerapkan konfigurasi Window Blur & Animasi iOS...\e[0m\n"
+      "$RISH" -c 'settings put global disable_window_blurs 0'
+      "$RISH" -c 'settings put system background_blur_enable 1'
+      "$RISH" -c 'settings put secure miui_recents_blur_enable 1'
+      "$RISH" -c 'settings put global window_animation_scale 0.85'
+      "$RISH" -c 'settings put global transition_animation_scale 0.85'
+      "$RISH" -c 'settings put global animator_duration_scale 0.85'
+      printf "\e[1;38;5;46m[✔] Blur & Animasi 0.85x aktif! Pilih [4] untuk reload SystemUI.\e[0m\n"
+      sleep 2
       ;;
-
     2)
-      clear
-      CUR_DPI=$(run_rish "wm density")
-      printf "\e[1;38;5;51m=== PENGATURAN DPI LAYAR REDMI NOTE 14 ===\e[0m\n"
-      printf "\e[38;5;213m%s\e[0m\n\n" "$CUR_DPI"
-      printf "  [1] Mode Compact / Tajam (DPI 380)\n"
-      printf "  [2] Mode Semi-Tablet / Luas (DPI 340)\n"
-      printf "  [3] Input Angka DPI Kustom (contoh: 410)\n"
-      printf "  [4] Reset ke Bawaan Pabrik (Default)\n\n"
-      printf "Pilih opsi [1-4]: "
-      read -r DPI_OPT
-      case "$DPI_OPT" in
-        1) run_rish "wm density 380" && printf "\e[38;5;46m[✔] DPI diubah ke 380!\e[0m\n" ;;
-        2) run_rish "wm density 340" && printf "\e[38;5;46m[✔] DPI diubah ke 340!\e[0m\n" ;;
-        3)
-          printf "Masukkan nilai DPI (300 - 500): "
-          read -r CUSTOM_DPI
-          run_rish "wm density $CUSTOM_DPI" && printf "\e[38;5;46m[✔] DPI diubah ke %s!\e[0m\n" "$CUSTOM_DPI"
-          ;;
-        4) run_rish "wm density reset" && printf "\e[38;5;46m[✔] DPI dikembalikan ke standar pabrik!\e[0m\n" ;;
-        *) printf "\e[38;5;196m[!] Pilihan tidak valid.\e[0m\n" ;;
-      esac
-      pause_menu
+      check_rish || continue
+      printf "\n\e[38;5;51m[⏳] Mengunci tema aktif agar tidak ter-reset...\e[0m\n"
+      "$RISH" -c 'pm disable-user --user 0 com.android.thememanager' >/dev/null 2>&1
+      printf "\e[1;38;5;46m[✔] Theme Manager dibekukan! Tema .mtz sekarang terkunci permanen.\e[0m\n"
+      sleep 2
       ;;
-
     3)
-      clear
-      printf "\e[1;38;5;51m=== OPTIMASI RUNTIME APLIKASI (ART DEXOPT) ===\e[0m\n\n"
-      printf "\e[38;5;51m[⏳] Menjalankan kompilasi background dexopt HyperOS...\e[0m\n"
-      run_rish "cmd package bg-dexopt-job"
-      printf "\n\e[1;38;5;46m[✔] Optimasi sistem selesai! Aplikasi akan terbuka lebih responsif.\e[0m\n"
-      pause_menu
+      check_rish || continue
+      printf "\n\e[38;5;51m[⏳] Mengaktifkan kembali aplikasi Tema Xiaomi...\e[0m\n"
+      "$RISH" -c 'pm enable com.android.thememanager' >/dev/null 2>&1
+      printf "\e[1;38;5;46m[✔] Aplikasi Tema sudah aktif kembali.\e[0m\n"
+      sleep 2
       ;;
-
     4)
-      clear
-      printf "\e[1;38;5;51m=== PEMBERSIH CACHE SISTEM ===\e[0m\n\n"
-      printf "\e[38;5;51m[⏳] Memangkas cache sampah di seluruh aplikasi...\e[0m\n"
-      run_rish "pm trim-caches 999G"
-      printf "\n\e[1;38;5;46m[✔] Cache sistem berhasil dibersihkan tanpa menghapus data pribadi!\e[0m\n"
-      pause_menu
+      check_rish || continue
+      printf "\n\e[38;5;213m[⏳] Memuat ulang SystemUI (layar akan berkedip 2 detik)...\e[0m\n"
+      "$RISH" -c 'am crash com.android.systemui' >/dev/null 2>&1
+      sleep 2
       ;;
-
     5)
-      clear
-      printf "\e[1;38;5;51m=== FREEZE / UNFREEZE APLIKASI ===\e[0m\n\n"
-      printf "  [1] Cari nama paket aplikasi (contoh: xiaomi / google / facebook)\n"
-      printf "  [2] Bekukan (Freeze) paket aplikasi\n"
-      printf "  [3] Aktifkan kembali (Unfreeze) paket aplikasi\n\n"
-      printf "Pilih opsi [1-3]: "
-      read -r APP_OPT
-      case "$APP_OPT" in
-        1)
-          printf "Masukkan kata kunci nama aplikasi: "
-          read -r KEYWORD
-          printf "\n\e[38;5;213mHasil pencarian paket:\e[0m\n"
-          run_rish "pm list packages | grep -i '$KEYWORD' | sed 's/package://'"
-          ;;
-        2)
-          printf "Tempel nama paket lengkap (misal com.miui.analytics): "
-          read -r PKG_NAME
-          run_rish "pm disable-user --user 0 '$PKG_NAME'"
-          ;;
-        3)
-          printf "Tempel nama paket lengkap untuk diaktifkan lagi: "
-          read -r PKG_NAME
-          run_rish "pm enable '$PKG_NAME'"
-          ;;
-      esac
-      pause_menu
+      check_rish || continue
+      printf "\n\e[38;5;51m[⏳] Membersihkan cache latar belakang...\e[0m\n"
+      "$RISH" -c 'pm trim-caches 4096M' >/dev/null 2>&1
+      printf "\e[1;38;5;46m[✔] Pembersihan cache selesai!\e[0m\n"
+      sleep 2
       ;;
-
     6)
+      check_rish || continue
       clear
-      printf "\e[1;38;5;51m=== STATUS MEMORI & 10 PROSES TERBERAT ===\e[0m\n\n"
-      run_rish "dumpsys meminfo | head -n 22"
-      pause_menu
+      printf "\e[1;38;5;51m=== STATUS BATERAI & PERANGKAT ===\e[0m\n\n"
+      "$RISH" -c 'dumpsys battery' | grep -E "level|status|temperature|voltage|health"
+      printf "\n\e[38;5;244mTekan [Enter] untuk kembali...\e[0m"
+      read -r
       ;;
-
-    0)
-      clear
-      exit 0
-      ;;
-
-    *)
-      printf "\e[38;5;196m[!] Pilihan tidak valid.\e[0m\n"
-      sleep 1
-      ;;
+    0) clear; break ;;
+    *) printf "\e[38;5;196m[!] Pilihan tidak valid.\e[0m"; sleep 1 ;;
   esac
 done
